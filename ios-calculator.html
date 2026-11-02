@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iOS Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #eee;
+      font-family: Arial, sans-serif;
+    }
+
+    .calculator {
+      width: min(360px, 94vw);
+      padding: 22px;
+      border-radius: 25px;
+      background: #000;
+      color: white;
+    }
+
+    h2 {
+      margin: 8px 0 24px;
+      text-align: center;
+    }
+
+    #screen {
+      height: 85px;
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #333;
+      font-size: 48px;
+      text-align: right;
+      overflow: hidden;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 50%;
+      background: #505050;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    button:active {
+      filter: brightness(1.4);
+    }
+
+    .utility {
+      background: #a5a5a5;
+      color: black;
+    }
+
+    .operator {
+      background: #ff9f0a;
+    }
+
+    .zero {
+      grid-column: span 2;
+      aspect-ratio: auto;
+      border-radius: 50px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h2>iOS Calculator</h2>
+    <div id="screen" aria-live="polite">0</div>
+    <div class="keys">
+      <button class="utility">AC</button>
+      <button class="utility">00</button>
+      <button class="utility">%</button>
+      <button class="operator">/</button>
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button class="operator">x</button>
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button class="operator">-</button>
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button class="operator">+</button>
+      <button class="zero">0</button>
+      <button>.</button>
+      <button class="operator">=</button>
+    </div>
+  </div>
+
+  <script>
+    const screen = document.querySelector('#screen');
+    const keys = document.querySelector('.keys');
+    let current = '0';
+    let previous = null;
+    let operator = '';
+    let fresh = false;
+
+    function calculate(a, b, op) {
+      switch (op) {
+        case '+':
+          return a + b;
+        case '-':
+          return a - b;
+        case 'x':
+          return a * b;
+        case '/':
+          return a / b;
+        default:
+          return b;
+      }
+    }
+
+    keys.addEventListener('click', (event) => {
+      if (event.target.tagName !== 'BUTTON') {
+        return;
+      }
+
+      const key = event.target.textContent.trim();
+
+      if (key === 'AC') {
+        current = '0';
+        previous = null;
+        operator = '';
+        fresh = false;
+      } else if (key === '%') {
+        current = String(Number(current) / 100);
+      } else if (['+', '-', 'x', '/'].includes(key)) {
+        if (previous !== null && !fresh) {
+          current = String(calculate(previous, Number(current), operator));
+        }
+        previous = Number(current);
+        operator = key;
+        fresh = true;
+      } else if (key === '=') {
+        if (previous !== null && !fresh) {
+          current = String(calculate(previous, Number(current), operator));
+        }
+        previous = null;
+        operator = '';
+        fresh = true;
+      } else if (key === '.') {
+        if (fresh) {
+          current = '0';
+          fresh = false;
+        }
+        if (!current.includes('.')) {
+          current += '.';
+        }
+      } else {
+        if (fresh || current === '0' || !Number.isFinite(Number(current))) {
+          current = key === '00' ? '0' : key;
+        } else {
+          current += key;
+        }
+        fresh = false;
+      }
+
+      screen.textContent = Number.isFinite(Number(current)) ? current : 'Error';
+    });
+  </script>
+</body>
+</html>
